@@ -56,3 +56,108 @@ export async function getUserByClerkId(clerkId: string) {
     },
   });
 }
+
+export async function getDbUserId(){
+  const { userId: clerkId } = await auth();
+  if(!clerkId) throw new Error("Unauthorized")
+
+    const user = await getUserByClerkId(clerkId);
+
+    if(!user) throw new Error("User not found!")
+
+    return user.id  
+}
+
+export async function getRandomUsers(){
+  try{
+    const userId = await getDbUserId()
+
+    const randomUsers = await prisma.user.findMany({
+      where: {
+        AND: [
+          {
+            NOT: {id:userId}},
+          {
+            NOT: {
+              followers: {
+                some: {
+                  followerId: userId
+                }
+              }
+            }
+          }
+        ]
+      },
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        image: true,
+        _count: {
+          select: {
+            followers: true
+          }
+        }
+
+      },
+      take: 5
+    })
+
+    return randomUsers
+  }catch(error){
+    console.error("Cannot generate who to follow")
+    return {success: false, message: "Error in random users function", error}
+  }
+}
+
+export async function toggleFollow(targetUserId:string){
+  try{
+    const userId = await getDbUserId();
+
+    if(userId === targetUserId) throw new Error("You cannot follow yourself")
+
+      if(!userId) return null
+
+    const existingFollow = await prisma.follows.findUnique({
+      where: {
+        followerId_followingId: {
+          followerId: userId,
+          followingId: targetUserId
+        }
+      }
+    })
+
+    if(existingFollow){
+      await prisma.follows.delete({
+        where: {
+          followerId_followingId: {
+            followerId: userId,
+            followingId: targetUserId,
+          },
+        },
+      });
+    }else{
+      await prisma.$transaction([
+        prisma.follows.create({
+          data: {
+            followerId: userId,
+            followingId: targetUserId,
+          },
+        }),
+
+        prisma.notification.create({
+          data: {
+            type: "FOLLOW",
+            creatorId: userId,
+            userId: targetUserId,
+          },
+        }),
+      ]);
+    }
+
+    return {success: true}
+    }catch(error){
+      console.log("Error in toggleFollow", error)
+      return{success: false, message: "Error in toggleFollow"}
+  }
+}

@@ -1,5 +1,5 @@
 import {Card, CardContent, CardHeader, CardTitle } from "./ui/card"
-import { Button} from "@/components/ui/button"
+import { Button} from "./ui/button"
 import {Avatar, AvatarImage } from "./ui/avatar";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { currentUser } from "@clerk/nextjs/server";

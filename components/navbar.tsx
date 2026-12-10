@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import DesktopNavbar from "./desktopNavbar";
-import MobileNavbar from "./mobileNavbar";
+import DesktopNavbar from "./DesktopNavbar";
+import MobileNavbar from "./MobileNavbar";
 import { currentUser } from "@clerk/nextjs/server";
 import ModeToggle from "./modeToggle";
 
