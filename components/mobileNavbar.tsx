@@ -48,7 +48,7 @@ function MobileNavbar() {
         >
             <MenuIcon className="h-5 w-5" />
         </SheetTrigger>
-        <SheetContent side="right" className="w-[300px]">
+        <SheetContent side="right" className="w-75">
           <SheetHeader>
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>

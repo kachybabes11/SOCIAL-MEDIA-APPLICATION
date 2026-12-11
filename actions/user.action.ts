@@ -19,7 +19,21 @@ export async function syncUser() {
   }
 
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || null;
-  const username = user.username ?? userId;
+  const usernameBase =
+    user.username ??
+    name ??
+    email.split("@")[0] ??
+    "user";
+  const normalizedUsername = usernameBase
+    .toLowerCase()
+    .replace(/[^a-z0-9_.]+/g, "_")
+    .replace(/^[_.]+|[_.]+$/g, "")
+    .slice(0, 24) || "user";
+  const usernameSuffix = userId
+    .replace(/[^a-z0-9]/gi, "")
+    .slice(-8)
+    .toLowerCase();
+  const username = user.username ?? `${normalizedUsername}_${usernameSuffix}`;
 
   return prisma.user.upsert({
     where: { clerkId: userId },
@@ -69,45 +83,38 @@ export async function getDbUserId(){
 }
 
 export async function getRandomUsers(){
-  try{
-    const userId = await getDbUserId()
+  const userId = await getDbUserId()
 
-    const randomUsers = await prisma.user.findMany({
-      where: {
-        AND: [
-          {
-            NOT: {id:userId}},
-          {
-            NOT: {
-              followers: {
-                some: {
-                  followerId: userId
-                }
+  return prisma.user.findMany({
+    where: {
+      AND: [
+        {
+          NOT: {id:userId}},
+        {
+          NOT: {
+            followers: {
+              some: {
+                followerId: userId
               }
             }
           }
-        ]
-      },
-      select: {
-        id: true,
-        name: true,
-        username: true,
-        image: true,
-        _count: {
-          select: {
-            followers: true
-          }
         }
+      ]
+    },
+    select: {
+      id: true,
+      name: true,
+      username: true,
+      image: true,
+      _count: {
+        select: {
+          followers: true
+        }
+      }
 
-      },
-      take: 5
-    })
-
-    return randomUsers
-  }catch(error){
-    console.error("Cannot generate who to follow")
-    return {success: false, message: "Error in random users function", error}
-  }
+    },
+    take: 5
+  })
 }
 
 export async function toggleFollow(targetUserId:string){
@@ -115,8 +122,6 @@ export async function toggleFollow(targetUserId:string){
     const userId = await getDbUserId();
 
     if(userId === targetUserId) throw new Error("You cannot follow yourself")
-
-      if(!userId) return null
 
     const existingFollow = await prisma.follows.findUnique({
       where: {

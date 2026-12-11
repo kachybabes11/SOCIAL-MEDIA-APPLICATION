@@ -3,8 +3,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import Link from "next/link";
 import { Avatar, AvatarImage } from "./ui/avatar";
 import FollowButton from "./FollowButton";
+import { currentUser } from "@clerk/nextjs/server";
+import { syncUser } from "@/actions/user.action";
 
 async function WhoToFollow() {
+  const authUser = await currentUser();
+  if (!authUser) return null;
+
+  await syncUser();
   const users = await getRandomUsers();
 
   if (users.length === 0) return null;
