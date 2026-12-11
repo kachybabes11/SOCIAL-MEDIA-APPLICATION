@@ -97,27 +97,27 @@ export async function createComment(postId: string, content: string) {
             return { success: false, error: "Post not found" };
         }
 
-        await prisma.$transaction([
-            prisma.comment.create({
+        await prisma.$transaction(async (transaction) => {
+            const comment = await transaction.comment.create({
                 data: {
                     content: trimmedContent,
                     authorId: userId,
                     postId,
                 },
-            }),
-            ...(post.authorId !== userId
-                ? [
-                    prisma.notification.create({
-                        data: {
-                            type: "COMMENT",
-                            creatorId: userId,
-                            userId: post.authorId,
-                            postId,
-                        },
-                    }),
-                ]
-                : []),
-        ]);
+            });
+
+            if (post.authorId !== userId) {
+                await transaction.notification.create({
+                    data: {
+                        type: "COMMENT",
+                        creatorId: userId,
+                        userId: post.authorId,
+                        postId,
+                        commentId: comment.id,
+                    },
+                });
+            }
+        });
 
         revalidatePath("/");
         return { success: true };
