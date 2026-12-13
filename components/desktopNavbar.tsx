@@ -4,7 +4,13 @@ import Link from "next/link";
 import { SignInButton, UserButton } from "@clerk/nextjs";
 import type { User } from "@clerk/nextjs/server";
 
-function DesktopNavbar({ user }: { user: User | null }) {
+function DesktopNavbar({
+  user,
+  profileUsername,
+}: {
+  user: User | null;
+  profileUsername: string | null;
+}) {
   return (
     <div className="hidden md:flex items-center space-x-4">
       <Button
@@ -26,14 +32,16 @@ function DesktopNavbar({ user }: { user: User | null }) {
               <BellIcon className="w-4 h-4" />
               <span className="hidden lg:inline">Notifications</span>
           </Button>
-          <Button
-            variant="ghost"
-            className="flex items-center gap-2"
-            render={<Link href={`/profile/${user.username ?? user.id}`} />}
-          >
-              <UserIcon className="w-4 h-4" />
-              <span className="hidden lg:inline">Profile</span>
-          </Button>
+          {profileUsername && (
+            <Button
+              variant="ghost"
+              className="flex items-center gap-2"
+              render={<Link href={`/profile/${profileUsername}`} />}
+            >
+                <UserIcon className="w-4 h-4" />
+                <span className="hidden lg:inline">Profile</span>
+            </Button>
+          )}
           <UserButton />
         </>
       ) : (

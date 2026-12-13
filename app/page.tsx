@@ -4,6 +4,7 @@ import { syncUser } from "@/actions/user.action";
 import CreatePost from "@/components/CreatePost";
 import PostCard from "@/components/PostCard";
 import WhoToFollow from "@/components/WhoToFollow";
+import { FeedSkeleton, WhoToFollowSkeleton } from "@/components/HomeSkeletons";
 import { currentUser } from "@clerk/nextjs/server";
 
 async function HomeFeed() {
@@ -22,20 +23,6 @@ async function HomeFeed() {
       </div>
     </>
   );
-}
-
-function FeedSkeleton() {
-  return (
-    <div className="space-y-6">
-      {[0, 1].map((item) => (
-        <div key={item} className="h-56 animate-pulse rounded-xl border bg-card" />
-      ))}
-    </div>
-  );
-}
-
-function WhoToFollowSkeleton() {
-  return <div className="h-56 animate-pulse rounded-xl border bg-card" />;
 }
 
 export default function Home() {

@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/Theme-provider";
 import './globals.css'
 import Navbar from '@/components/Navbar';
 import Sidebar from '@/components/Sidebar';
+import SidebarSkeleton from '@/components/SidebarSkeleton';
 import { Toaster } from 'react-hot-toast';
 
 const geistSans = Geist({
@@ -50,9 +51,7 @@ export default function RootLayout({
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div className="hidden lg:block lg:col-span-3">
                       <Suspense
-                        fallback={
-                          <div className="h-56 animate-pulse rounded-xl border bg-card" />
-                        }
+                        fallback={<SidebarSkeleton />}
                       >
                         <Sidebar />
                       </Suspense>

@@ -4,6 +4,7 @@ import DesktopNavbar from "./DesktopNavbar";
 import MobileNavbar from "./MobileNavbar";
 import { currentUser } from "@clerk/nextjs/server";
 import ModeToggle from "./ModeToggle";
+import { syncUser } from "@/actions/user.action";
 
 function Navbar() {
   return (
@@ -26,19 +27,24 @@ function Navbar() {
               </div>
             }
           >
-            <DesktopNav />
+            <NavbarActions />
           </Suspense>
-          <MobileNavbar />
         </div>
       </div>
     </nav>
   );
 }
 
-async function DesktopNav() {
+async function NavbarActions() {
   const user = await currentUser();
+  const dbUser = user ? await syncUser() : null;
 
-  return <DesktopNavbar user={user} />;
+  return (
+    <>
+      <DesktopNavbar user={user} profileUsername={dbUser?.username ?? null} />
+      <MobileNavbar profileUsername={dbUser?.username ?? null} />
+    </>
+  );
 }
 
 export default Navbar;
